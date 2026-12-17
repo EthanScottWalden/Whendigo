@@ -1,6 +1,7 @@
 #include <iostream>
+#include "CompilerSource/compiler.h"
 
 int main() {
-    std::cout << "Hello, Whendigo!" << std::endl;
-    return 0;
+    auto compiler = Compiler("john.bungulus");
+    compiler.compile();
 }

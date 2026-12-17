@@ -4,3 +4,13 @@
 
 #include "compiler.h"
 
+#include <iostream>
+#include <ostream>
+
+Compiler::Compiler(const std::string& fileName) {
+    this->fileName = fileName;
+}
+
+void Compiler::compile() const {
+    std::cout << "Hello, Compiler! " << fileName << std::endl;
+}

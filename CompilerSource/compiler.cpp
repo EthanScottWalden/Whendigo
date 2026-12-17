@@ -6,10 +6,9 @@
 
 #include <iostream>
 #include <ostream>
+#include <utility>
 
-Compiler::Compiler(const std::string& fileName) {
-    this->fileName = fileName;
-}
+Compiler::Compiler(std::string fileName) : fileName(std::move(fileName)) {}
 
 void Compiler::compile() const {
     std::cout << "Hello, Compiler! " << fileName << std::endl;

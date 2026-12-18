@@ -10,8 +10,7 @@
 class Compiler {
     public:
         explicit Compiler(std::string fileName);
-
-    void compile() const;
+        void compile() const;
 
     private:
         std::string fileName;

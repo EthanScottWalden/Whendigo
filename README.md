@@ -5,7 +5,7 @@ File extension: `.whdg`
 ## CFG so far:
 
 S -> P $  
-P -> Stmt*
+P -> Stmt*  
 Expr -> NUMBER  
 Stmt -> ("print" | "println") Expr ";"
 

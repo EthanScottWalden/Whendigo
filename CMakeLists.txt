@@ -11,3 +11,5 @@ add_executable(Whendigo main.cpp
         compiler-source/lexer.cpp
         headers/lexer.h
 )
+
+target_include_directories(Whendigo PRIVATE headers)

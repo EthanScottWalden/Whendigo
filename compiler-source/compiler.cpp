@@ -2,8 +2,8 @@
 // Created by sw on 12/17/2026.
 //
 
-#include "../headers/compiler.h"
-#include "../headers/lexer.h"
+#include "compiler.h"
+#include "lexer.h"
 
 #include <ostream>
 #include <utility>

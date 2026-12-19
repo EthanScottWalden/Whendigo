@@ -1,7 +1,7 @@
 #include <iostream>
-#include "headers/compiler.h"
+#include "compiler.h"
 
 int main() {
-    auto compiler = Compiler("john.bungulus");
+    auto compiler = Compiler("johnbungulus.whdg");
     compiler.compile();
 }

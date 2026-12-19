@@ -16,6 +16,8 @@ enum class TokenType {
 
     // symbols + eof
     SEMICOLON,
+    LEFT_PAREN,
+    RIGHT_PAREN,
     END
 };
 

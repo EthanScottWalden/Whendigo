@@ -6,16 +6,28 @@
 #define WHENDIGO_LEXER_H
 
 #include <string>
+#include <unordered_map>
 #include <vector>
 #include "token.h"
+#include "token_type.h"
 
 class Lexer {
-    public:
-        explicit Lexer(std::string fileName);
-        [[nodiscard]] std::vector<Token> lex() const;
+public:
+    explicit Lexer(std::string fileName);
+    [[nodiscard]] std::vector<Token> lex() const;
 
-    private:
-        std::string fileName;
+private:
+    std::string fileName;
+    static inline const std::unordered_map<char, TokenType> singleCharToTokenType = {
+        {'(', TokenType::LEFT_PAREN},
+        {')', TokenType::RIGHT_PAREN},
+        {';', TokenType::SEMICOLON}
+    };
+    static inline const std::unordered_map<std::string, TokenType> keywordToTokenType = {
+        {"print", TokenType::PRINT},
+        {"println", TokenType::PRINTLN},
+    };
+    [[nodiscard]] static bool isWhitespace(char c);
 };
 
 #endif //WHENDIGO_LEXER_H

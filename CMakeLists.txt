@@ -4,5 +4,10 @@ project(Whendigo)
 set(CMAKE_CXX_STANDARD 20)
 
 add_executable(Whendigo main.cpp
-        CompilerSource/compiler.cpp
-        CompilerSource/compiler.h)
+        compiler-source/compiler.cpp
+        headers/compiler.h
+        headers/token.h
+        headers/token_type.h
+        compiler-source/lexer.cpp
+        headers/lexer.h
+)

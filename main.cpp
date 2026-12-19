@@ -1,5 +1,5 @@
 #include <iostream>
-#include "CompilerSource/compiler.h"
+#include "headers/compiler.h"
 
 int main() {
     auto compiler = Compiler("john.bungulus");

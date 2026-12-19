@@ -4,6 +4,7 @@
 
 #ifndef WHENDIGO_LEXER_H
 #define WHENDIGO_LEXER_H
+
 #include <string>
 #include <vector>
 #include "token.h"

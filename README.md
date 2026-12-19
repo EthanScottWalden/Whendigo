@@ -6,7 +6,7 @@ File extension: `.whdg`
 
 S -> P $  
 P -> Stmt*  
-Expr -> NUMBER  
+Expr -> INT_LITERAL | FLOAT_LITERAL  
 Stmt -> ("print" | "println") Expr ";"
 
 ...more later

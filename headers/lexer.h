@@ -27,6 +27,12 @@ private:
         {"print", TokenType::PRINT},
         {"println", TokenType::PRINTLN},
     };
+    enum class ReadingType {
+        UNDEFINED,
+        NUMBER_LITERAL,
+        FLOAT_LITERAL,
+        KEYWORD
+    };
     [[nodiscard]] static bool isWhitespace(char c);
 };
 

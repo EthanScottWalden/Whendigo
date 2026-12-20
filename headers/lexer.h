@@ -34,6 +34,11 @@ private:
         KEYWORD
     };
     [[nodiscard]] static bool isWhitespace(char c);
+    [[nodiscard]] static bool isDigit(char c);
+    [[nodiscard]] static bool isAlpha(char c);
+    static void push(std::vector<Token> &tokens, TokenType type, const std::string &lexeme, int lineNumber, int col);
+    [[nodiscard]] static ReadingType pushAndReset(std::vector<Token>& tokens, TokenType type, const std::string& lexeme, int lineNumber, int col);
+    [[nodiscard]] static TokenType tokenTypeFromLexeme(const std::string& lexeme);
 };
 
 #endif //WHENDIGO_LEXER_H

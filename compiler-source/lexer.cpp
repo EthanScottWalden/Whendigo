@@ -15,6 +15,7 @@
 #include "lexer.h"
 
 #include <filesystem>
+#include <format>
 
 Lexer::Lexer(std::string fileName) : fileName(std::move(fileName)) {}
 
@@ -31,30 +32,28 @@ std::vector<Token> Lexer::lex() const {
         throw std::runtime_error("Cannot open file " + fileName);
     }
 
-    std::string line;
+    std::string lineString;
     int lineNumber = 0;
     ReadingType readingType = ReadingType::UNDEFINED;
-    while (std::getline(ifs, line)) {
+    while (std::getline(ifs, lineString)) {
         int col = 0;
         int i = 0;
-        while (i < line.length()) {
-            char c = line[i];
+        while (i < lineString.length()) {
+            char c = lineString[i];
             switch (readingType) {
                 case ReadingType::UNDEFINED:
                     if (!isWhitespace(c)) {
                         col = i;
 
                         if (singleCharToTokenType.contains(c)) {
-                            TokenType type = singleCharToTokenType.at(c);
-                            std::string lexeme = std::string{c};
-                            tokens.push_back(Token(type, lexeme, lineNumber, col));
+                            push(tokens, singleCharToTokenType.at(c), std::string{c}, lineNumber, col);
                             i++;
-                        } else if (std::isdigit(static_cast<unsigned char>(c))) {
+                        } else if (isDigit(c)) {
                             readingType = ReadingType::NUMBER_LITERAL;
-                        } else if (std::isalpha(static_cast<unsigned char>(c)) || c == '_') {
+                        } else if (isAlpha(c) || c == '_') {
                             readingType = ReadingType::KEYWORD;
                         } else {
-                            throw std::logic_error("Invalid character " + std::string{c});
+                            throw std::logic_error(std::format("Invalid character {} at line {}, column {}", c, lineNumber, i));
                         }
                     } else {
                         i++;
@@ -62,24 +61,98 @@ std::vector<Token> Lexer::lex() const {
 
                     break;
                 case ReadingType::NUMBER_LITERAL:
-                    // undef
+                    if (!isDigit(c)) {
+                        if (c == '.') {
+                            if (i >= lineString.length() - 1 || !isDigit(lineString[i + 1])) {
+                                throw std::logic_error(std::format("Digit expected after . at line {}, column {}", lineNumber, i));
+                            }
+
+                            readingType = ReadingType::FLOAT_LITERAL;
+                            i++;
+                        } else {
+                            if (isAlpha(c) || c == '_') {
+                                throw std::logic_error(std::format("Invalid char {} in number at line {}, column {}", c, lineNumber, i));
+                            }
+
+                            readingType = pushAndReset(tokens, TokenType::INT_LITERAL, lineString.substr(col, i - col), lineNumber, col);
+                        }
+                    } else {
+                        i++;
+                    }
+
                     break;
                 case ReadingType::FLOAT_LITERAL:
-                    // undef
+                    if (!isDigit(c)) {
+                        if (isAlpha(c) || c == '_' || c == '.') {
+                            throw std::logic_error(std::format("Invalid char {} in float at line {}, column {}", c, lineNumber, i));
+                        }
+
+                        readingType = pushAndReset(tokens, TokenType::FLOAT_LITERAL, lineString.substr(col, i - col), lineNumber, col);
+                    } else {
+                        i++;
+                    }
                     break;
                 case ReadingType::KEYWORD:
-                    // undef
+                    if (!(isAlpha(c) || isDigit(c) || c == '_')) {
+                        std::string lexeme = lineString.substr(col, i - col);
+                        TokenType type = tokenTypeFromLexeme(lexeme);
+
+                        readingType = pushAndReset(tokens, type, lexeme, lineNumber, col);
+                    } else {
+                        i++;
+                    }
                     break;
             }
         }
+
         // handle unfinished token
+        switch (readingType) {
+            case ReadingType::UNDEFINED:
+                // do nothing, there is no unfinished token.
+                break;
+            case ReadingType::NUMBER_LITERAL:
+                readingType = pushAndReset(tokens, TokenType::INT_LITERAL, lineString.substr(col, i - col), lineNumber, col);
+                break;
+            case ReadingType::FLOAT_LITERAL:
+                readingType = pushAndReset(tokens, TokenType::FLOAT_LITERAL, lineString.substr(col, i - col), lineNumber, col);
+                break;
+            case ReadingType::KEYWORD: {
+                std::string lexeme = lineString.substr(col, i - col);
+                TokenType type = tokenTypeFromLexeme(lexeme);
+
+                readingType = pushAndReset(tokens, type, lexeme, lineNumber, col);
+                break;
+            }
+        }
         lineNumber++;
     }
-
-
+    tokens.push_back(Token(TokenType::END, "$", lineNumber, 0));
     return tokens;
 }
 
 bool Lexer::isWhitespace(const char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+}
+
+bool Lexer::isDigit(const char c) {
+    return std::isdigit(static_cast<unsigned char>(c));
+}
+
+bool Lexer::isAlpha(const char c) {
+    return std::isalpha(static_cast<unsigned char>(c));
+}
+
+void Lexer::push(std::vector<Token>& tokens, TokenType type, const std::string& lexeme, int lineNumber, int col) {
+    tokens.push_back(Token(type, lexeme, lineNumber, col));
+}
+
+// this is intended to be assigned to readingType in the lexer loop, to set the reading type back to undefined after pushing a token.
+Lexer::ReadingType Lexer::pushAndReset(std::vector<Token>& tokens, TokenType type, const std::string& lexeme, int lineNumber, int col) {
+    push(tokens, type, lexeme, lineNumber, col);
+    return ReadingType::UNDEFINED;
+}
+
+TokenType Lexer::tokenTypeFromLexeme(const std::string& lexeme) {
+    return keywordToTokenType.contains(lexeme) ?
+        keywordToTokenType.at(lexeme) : TokenType::IDENTIFIER;
 }

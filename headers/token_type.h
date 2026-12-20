@@ -6,6 +6,8 @@
 #define WHENDIGO_TOKEN_TYPE_H
 
 enum class TokenType {
+    UNDEFINED,
+
     // literals
     INT_LITERAL,
     FLOAT_LITERAL,
@@ -13,6 +15,9 @@ enum class TokenType {
     // reserved keywords
     PRINT,
     PRINTLN,
+
+    // identifier
+    IDENTIFIER,
 
     // symbols + eof
     SEMICOLON,

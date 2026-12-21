@@ -2,15 +2,26 @@
 // Created by sw on 12/17/2026.
 //
 
-#include <ostream>
 #include <utility>
+#include <filesystem>
+#include <fstream>
 
 #include "compiler.h"
 #include "lexer.h"
 
+
 Compiler::Compiler(std::string fileName) : fileName(std::move(fileName)) {}
 
 void Compiler::compile() const {
-    const Lexer lexer(fileName);
-    lexer.lex();
+    if (const std::string fileExtension = std::filesystem::path(fileName).extension().string();
+        fileExtension != ".whdg") {
+        throw std::runtime_error("Expected extension .whdg, got " + fileExtension);
+    }
+
+    std::ifstream ifs(fileName);
+    if (!ifs.is_open()) {
+        throw std::runtime_error("Cannot open file " + fileName);
+    }
+
+    Lexer::lex(ifs);
 }

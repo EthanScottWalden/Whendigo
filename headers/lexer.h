@@ -13,11 +13,10 @@
 
 class Lexer {
 public:
-    explicit Lexer(std::string fileName);
-    [[nodiscard]] std::vector<Token> lex() const;
+    explicit Lexer();
+    [[nodiscard]] static std::vector<Token> lex(std::istream& is);
 
 private:
-    std::string fileName;
     static inline const std::unordered_map<char, TokenType> singleCharToTokenType = {
         {'(', TokenType::LEFT_PAREN},
         {')', TokenType::RIGHT_PAREN},

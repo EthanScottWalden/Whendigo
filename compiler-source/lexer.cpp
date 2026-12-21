@@ -10,31 +10,19 @@
 #include <string>
 #include <cctype>
 #include <filesystem>
+#include <format>
 
 #include "token.h"
 #include "lexer.h"
 
-#include <filesystem>
-#include <format>
+Lexer::Lexer() = default;
 
-Lexer::Lexer(std::string fileName) : fileName(std::move(fileName)) {}
-
-std::vector<Token> Lexer::lex() const {
-    if (const std::string fileExtension = std::filesystem::path(fileName).extension().string();
-        fileExtension != ".whdg") {
-        throw std::runtime_error("Expected extension .whdg, got " + fileExtension);
-    }
-
-    std::ifstream ifs(fileName);
-    if (!ifs.is_open()) {
-        throw std::runtime_error("Cannot open file " + fileName);
-    }
-
+std::vector<Token> Lexer::lex(std::istream& is) {
     auto tokens = std::vector<Token>();
     std::string lineString;
     int lineNumber = 0;
     auto readingType = ReadingType::UNDEFINED;
-    while (std::getline(ifs, lineString)) {
+    while (std::getline(is, lineString)) {
         std::size_t col = 0;
         std::size_t i = 0;
         while (i < lineString.length()) {
@@ -52,7 +40,7 @@ std::vector<Token> Lexer::lex() const {
                         } else if (isAlpha(c) || c == '_') {
                             readingType = ReadingType::WORD;
                         } else {
-                            throw std::runtime_error(std::format("Invalid character {} at line {}, column {}", c, lineNumber, i));
+                            throw std::runtime_error(std::format("Invalid character {} at line {}, column {}", c, lineNumber + 1, i + 1));
                         }
                     } else {
                         i++;

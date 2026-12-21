@@ -13,7 +13,7 @@
 
 class Lexer {
 public:
-    explicit Lexer();
+    Lexer() = delete;
     [[nodiscard]] static std::vector<Token> lex(std::istream& is);
 
 private:

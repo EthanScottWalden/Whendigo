@@ -2,20 +2,20 @@
 // Created by sw on 12/18/2026.
 //
 
+// this is a utility class rather than a namespace,
+// just because refactoring will be easier if we ever add state
+
 #include <utility>
-#include <fstream>
 #include <iostream>
 #include <vector>
 #include <stdexcept>
 #include <string>
 #include <cctype>
-#include <filesystem>
 #include <format>
+#include <istream>
 
 #include "token.h"
 #include "lexer.h"
-
-Lexer::Lexer() = default;
 
 std::vector<Token> Lexer::lex(std::istream& is) {
     auto tokens = std::vector<Token>();

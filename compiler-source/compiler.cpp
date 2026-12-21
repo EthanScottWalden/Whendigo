@@ -5,6 +5,7 @@
 #include <utility>
 #include <filesystem>
 #include <fstream>
+#include <stdexcept>
 
 #include "compiler.h"
 #include "lexer.h"

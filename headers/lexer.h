@@ -31,13 +31,13 @@ private:
         UNDEFINED,
         NUMBER_LITERAL,
         FLOAT_LITERAL,
-        KEYWORD
+        WORD
     };
     [[nodiscard]] static bool isWhitespace(char c);
     [[nodiscard]] static bool isDigit(char c);
     [[nodiscard]] static bool isAlpha(char c);
-    static void push(std::vector<Token> &tokens, TokenType type, const std::string &lexeme, int lineNumber, int col);
-    [[nodiscard]] static ReadingType pushAndReset(std::vector<Token>& tokens, TokenType type, const std::string& lexeme, int lineNumber, int col);
+    static void push(std::vector<Token> &tokens, TokenType type, const std::string &lexeme, std::size_t lineNumber, std::size_t col);
+    [[nodiscard]] static ReadingType pushAndReset(std::vector<Token>& tokens, TokenType type, const std::string& lexeme, std::size_t lineNumber, std::size_t col);
     [[nodiscard]] static TokenType tokenTypeFromLexeme(const std::string& lexeme);
 };
 

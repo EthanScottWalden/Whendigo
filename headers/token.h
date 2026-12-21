@@ -13,6 +13,9 @@ struct Token {
     std::string lexeme;
     int line;
     int column;
+
+    bool operator==(const Token &other) const = default;
+
 };
 
 #endif //WHENDIGO_TOKEN_H

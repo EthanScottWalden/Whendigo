@@ -2,14 +2,29 @@ cmake_minimum_required(VERSION 4.4)
 project(Whendigo)
 
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(Whendigo main.cpp
-        compiler-source/compiler.cpp
-        headers/compiler.h
-        headers/token.h
-        headers/token_type.h
-        compiler-source/lexer.cpp
-        headers/lexer.h
+include(FetchContent)
+FetchContent_Declare(
+        googletest
+        URL https://github.com/google/googletest/archive/063de7e9578f82b369302001269680b4b1553359.zip
 )
 
-target_include_directories(Whendigo PRIVATE headers)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+include(GoogleTest)
+
+add_library(WhendigoLib STATIC
+        compiler-source/compiler.cpp
+        compiler-source/lexer.cpp)
+
+add_executable(Whendigo main.cpp)
+add_executable(Tests
+        tests/lexer/tests.cpp)
+
+target_link_libraries(Whendigo PRIVATE WhendigoLib)
+target_link_libraries(Tests PRIVATE WhendigoLib GTest::gtest_main)
+target_include_directories(WhendigoLib PUBLIC headers)
+
+enable_testing()
+gtest_discover_tests(Tests)

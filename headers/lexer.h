@@ -8,6 +8,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <istream>
 #include "token.h"
 #include "token_type.h"
 

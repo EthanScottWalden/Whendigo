@@ -13,7 +13,6 @@
 #include <cctype>
 #include <format>
 #include <istream>
-
 #include "token.h"
 #include "lexer.h"
 
@@ -113,7 +112,7 @@ std::vector<Token> Lexer::lex(std::istream& is) {
         }
         lineNumber++;
     }
-    tokens.push_back(Token(TokenType::END, "$", lineNumber, 0));
+    tokens.push_back(END);
     return tokens;
 }
 

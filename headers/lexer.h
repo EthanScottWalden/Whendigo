@@ -15,6 +15,7 @@
 class Lexer {
 public:
     Lexer() = delete;
+    static inline const auto END = Token(TokenType::END, "$", -1, -1);
     [[nodiscard]] static std::vector<Token> lex(std::istream& is);
 
 private:

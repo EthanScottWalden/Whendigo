@@ -11,7 +11,7 @@
 
 TEST(LexerTests, LexesEmptyStream) {
     std::istringstream stream("");
-    std::vector<Token> expected = {Token(TokenType::END, "", 0, 0)};
+    std::vector<Token> expected = {Token(TokenType::END, "$", 0, 0)};
 
     EXPECT_EQ(
         Lexer::lex(stream),

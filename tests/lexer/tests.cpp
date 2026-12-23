@@ -174,10 +174,10 @@ TEST(LexerTests, LexesIndentifiers) {
         {"printlnn", {Token(TokenType::IDENTIFIER, "printlnn", 0, 0), Lexer::END}},
         {"endif", {Token(TokenType::IDENTIFIER, "endif", 0, 0), Lexer::END}},
         {
-            "a b c", {
-                Token(TokenType::IDENTIFIER, "a", 0, 0),
-                Token(TokenType::IDENTIFIER, "b", 0, 2),
-                Token(TokenType::IDENTIFIER, "c", 0, 4),
+            "a1 b2 c3", {
+                Token(TokenType::IDENTIFIER, "a1", 0, 0),
+                Token(TokenType::IDENTIFIER, "b2", 0, 3),
+                Token(TokenType::IDENTIFIER, "c3", 0, 6),
                 Lexer::END
             }
         },
@@ -249,7 +249,7 @@ TEST(LexerTests, ThrowsLexErrors) {
         SCOPED_TRACE(testing::PrintToString(src));
         std::istringstream stream(src);
         try {
-            Lexer::lex(stream);
+            static_cast<void>(Lexer::lex(stream));
 
             // lex is supposed to throw before here, so we failed if it didn't
             ADD_FAILURE() << "Expected src to throw error: " << error;

@@ -2,15 +2,16 @@
 // Created by sw on 12/21/2026.
 //
 
-#include <format>
-
 #include "lexer.h"
 #include "token.h"
+#include "errors.h"
 #include <sstream>
 #include <string>
 #include <vector>
 #include <utility>
+#include <format>
 #include <gtest/gtest.h>
+#include <typeinfo>
 
 static void expectEqPairs(const std::vector<std::pair<std::string, std::vector<Token> > > &pairs) {
     for (const auto &[src, expected]: pairs) {
@@ -30,7 +31,7 @@ TEST(LexerTests, LexesEmptyStreams) {
         "", " ", "\t", "\n", "\r\n", "   \n\n\t \n", "\r\n \n\r\n", " \r\n  \r\n \t"
     };
     std::vector<std::pair<std::string, std::vector<Token> > > pairs;
-    for (const auto &stream : streams) {
+    for (const auto &stream: streams) {
         pairs.push_back({stream, {Lexer::END}});
     }
 
@@ -95,7 +96,10 @@ TEST(LexerTests, LexesSymbols) {
 TEST(LexerTests, LexesIntegerLiterals) {
     std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
         {"9911199", {Token(TokenType::INT_LITERAL, "9911199", 0, 0), Lexer::END}},
-        {"74983214274573527745305114359387543", {Token(TokenType::INT_LITERAL, "74983214274573527745305114359387543", 0, 0), Lexer::END}},
+        {
+            "74983214274573527745305114359387543",
+            {Token(TokenType::INT_LITERAL, "74983214274573527745305114359387543", 0, 0), Lexer::END}
+        },
         {"0000111150100001", {Token(TokenType::INT_LITERAL, "0000111150100001", 0, 0), Lexer::END}},
         {
             "1 2 3 4 5", {
@@ -129,7 +133,10 @@ TEST(LexerTests, LexesIntegerLiterals) {
 TEST(LexerTests, LexesFloatLiterals) {
     std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
         {"999991.11999999", {Token(TokenType::FLOAT_LITERAL, "999991.11999999", 0, 0), Lexer::END}},
-        {"0.74983214274573527745305114359387543", {Token(TokenType::FLOAT_LITERAL, "0.74983214274573527745305114359387543", 0, 0), Lexer::END}},
+        {
+            "0.74983214274573527745305114359387543",
+            {Token(TokenType::FLOAT_LITERAL, "0.74983214274573527745305114359387543", 0, 0), Lexer::END}
+        },
         {"000.0111150100001", {Token(TokenType::FLOAT_LITERAL, "000.0111150100001", 0, 0), Lexer::END}},
         {
             "1.2 3.4 5.6 7.8 9.10", {
@@ -159,4 +166,97 @@ TEST(LexerTests, LexesFloatLiterals) {
     }
 
     expectEqPairs(pairs);
+}
+
+TEST(LexerTests, LexesIndentifiers) {
+    std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
+        {"printx", {Token(TokenType::IDENTIFIER, "printx", 0, 0), Lexer::END}},
+        {"printlnn", {Token(TokenType::IDENTIFIER, "printlnn", 0, 0), Lexer::END}},
+        {"endif", {Token(TokenType::IDENTIFIER, "endif", 0, 0), Lexer::END}},
+        {
+            "a b c", {
+                Token(TokenType::IDENTIFIER, "a", 0, 0),
+                Token(TokenType::IDENTIFIER, "b", 0, 2),
+                Token(TokenType::IDENTIFIER, "c", 0, 4),
+                Lexer::END
+            }
+        },
+        {
+            "__ayo__  \t the\npiz_za\r\n  _here", {
+                Token(TokenType::IDENTIFIER, "__ayo__", 0, 0),
+                Token(TokenType::IDENTIFIER, "the", 0, 11),
+                Token(TokenType::IDENTIFIER, "piz_za", 1, 0),
+                Token(TokenType::IDENTIFIER, "_here", 2, 2),
+                Lexer::END
+            }
+        },
+    };
+
+    expectEqPairs(pairs);
+}
+
+TEST(LexerTests, ComplexLex) {
+    std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
+        {
+            "print(9.1);\nprintln(10);", {
+                Token(TokenType::PRINT, "print", 0, 0),
+                Token(TokenType::LEFT_PAREN, "(", 0, 5),
+                Token(TokenType::FLOAT_LITERAL, "9.1", 0, 6),
+                Token(TokenType::RIGHT_PAREN, ")", 0, 9),
+                Token(TokenType::SEMICOLON, ";", 0, 10),
+                Token(TokenType::PRINTLN, "println", 1, 0),
+                Token(TokenType::LEFT_PAREN, "(", 1, 7),
+                Token(TokenType::INT_LITERAL, "10", 1, 8),
+                Token(TokenType::RIGHT_PAREN, ")", 1, 10),
+                Token(TokenType::SEMICOLON, ";", 1, 11),
+                Lexer::END
+            }
+        },
+        {
+            ";print())printlnprint",
+            {
+                Token(TokenType::SEMICOLON, ";", 0, 0),
+                Token(TokenType::PRINT, "print", 0, 1),
+                Token(TokenType::LEFT_PAREN, "(", 0, 6),
+                Token(TokenType::RIGHT_PAREN, ")", 0, 7),
+                Token(TokenType::RIGHT_PAREN, ")", 0, 8),
+                Token(TokenType::IDENTIFIER, "printlnprint", 0, 9),
+                Lexer::END
+            }
+        }
+    };
+
+    expectEqPairs(pairs);
+}
+
+TEST(LexerTests, ThrowsLexErrors) {
+    std::vector<std::pair<std::string, std::string> > errors = {
+        {"1 @ println(5);", "Invalid character @ at line 1, column 3"},
+        {"()()(a(((\n());;))\nprint(#);;heyhey", "Invalid character # at line 3, column 7"},
+        {"((5@))", "Invalid character @ at line 1, column 4"},
+        {"\n\t 1x 1.1.1", "Invalid character x in number at line 2, column 4"},
+        {"\t _prin()t 0.pr(i)nt \r\n", "Digit expected after . at line 1, column 13"},
+        {"println(1);println(2.2);println(3.3.3);println(4.4.4.4);", "Invalid character . in float at line 1, column 36"},
+        {"lnprint(.9)\nlnprint(7.1_)", "Invalid character . at line 1, column 9"},
+        {"lnprint(7.1_)\nlnprint(.9)", "Invalid character _ in float at line 1, column 12"},
+        {"3.", "Digit expected after . at line 1, column 2"},
+        {"3_", "Invalid character _ in number at line 1, column 2"},
+        {"3.x", "Digit expected after . at line 1, column 2"},
+        {"\n  \t3.3x", "Invalid character x in float at line 2, column 7"},
+    };
+
+    for (const auto& [src, error] : errors) {
+        SCOPED_TRACE(testing::PrintToString(src));
+        std::istringstream stream(src);
+        try {
+            Lexer::lex(stream);
+
+            // lex is supposed to throw before here, so we failed if it didn't
+            ADD_FAILURE() << "Expected src to throw error: " << error;
+        } catch (const LexicalError& le) {
+            EXPECT_EQ(error, le.what());
+        } catch (const std::exception& e) {
+            ADD_FAILURE() << "Expected src to throw LexicalError, instead threw " << typeid(e).name();
+        }
+    }
 }

@@ -15,6 +15,7 @@
 #include <istream>
 #include "token.h"
 #include "lexer.h"
+#include "errors.h"
 
 std::vector<Token> Lexer::lex(std::istream& is) {
     auto tokens = std::vector<Token>();
@@ -39,7 +40,7 @@ std::vector<Token> Lexer::lex(std::istream& is) {
                         } else if (isAlpha(c) || c == '_') {
                             readingType = ReadingType::WORD;
                         } else {
-                            throw std::runtime_error(std::format("Invalid character {} at line {}, column {}", c, lineNumber + 1, i + 1));
+                            throw LexicalError(std::format("Invalid character {} at line {}, column {}", c, lineNumber + 1, i + 1));
                         }
                     } else {
                         i++;
@@ -50,14 +51,14 @@ std::vector<Token> Lexer::lex(std::istream& is) {
                     if (!isDigit(c)) {
                         if (c == '.') {
                             if (i >= lineString.length() - 1 || !isDigit(lineString[i + 1])) {
-                                throw std::runtime_error(std::format("Digit expected after . at line {}, column {}", lineNumber + 1, i + 1));
+                                throw LexicalError(std::format("Digit expected after . at line {}, column {}", lineNumber + 1, i + 1));
                             }
 
                             readingType = ReadingType::FLOAT_LITERAL;
                             i++;
                         } else {
                             if (isAlpha(c) || c == '_') {
-                                throw std::runtime_error(std::format("Invalid char {} in number at line {}, column {}", c, lineNumber + 1, i + 1));
+                                throw LexicalError(std::format("Invalid character {} in number at line {}, column {}", c, lineNumber + 1, i + 1));
                             }
 
                             readingType = pushAndReset(tokens, TokenType::INT_LITERAL, lineString.substr(col, i - col), lineNumber, col);
@@ -70,7 +71,7 @@ std::vector<Token> Lexer::lex(std::istream& is) {
                 case ReadingType::FLOAT_LITERAL:
                     if (!isDigit(c)) {
                         if (isAlpha(c) || c == '_' || c == '.') {
-                            throw std::runtime_error(std::format("Invalid char {} in float at line {}, column {}", c, lineNumber + 1, i + 1));
+                            throw LexicalError(std::format("Invalid character {} in float at line {}, column {}", c, lineNumber + 1, i + 1));
                         }
 
                         readingType = pushAndReset(tokens, TokenType::FLOAT_LITERAL, lineString.substr(col, i - col), lineNumber, col);

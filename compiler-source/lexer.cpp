@@ -118,7 +118,7 @@ std::vector<Token> Lexer::lex(std::istream& is) {
 }
 
 bool Lexer::isWhitespace(const char c) {
-    return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+    return c == ' ' || c == '\t' || c == '\r';
 }
 
 bool Lexer::isDigit(const char c) {

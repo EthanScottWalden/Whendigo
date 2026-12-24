@@ -14,6 +14,10 @@
 Compiler::Compiler(std::string fileName) : fileName(std::move(fileName)) {}
 
 void Compiler::compile() const {
+    if (!std::filesystem::exists(fileName)) {
+        throw std::runtime_error("File does not exist: " + fileName);
+    }
+
     if (const std::string fileExtension = std::filesystem::path(fileName).extension().string();
         fileExtension != ".whdg") {
         throw std::runtime_error("Expected extension .whdg, got " + fileExtension);

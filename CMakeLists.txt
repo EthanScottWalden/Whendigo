@@ -25,6 +25,7 @@ add_executable(Tests
 target_link_libraries(Whendigo PRIVATE WhendigoLib)
 target_link_libraries(Tests PRIVATE WhendigoLib GTest::gtest_main)
 target_include_directories(WhendigoLib PUBLIC headers)
+set_target_properties(Whendigo PROPERTIES OUTPUT_NAME whendigo)
 
 enable_testing()
 gtest_discover_tests(Tests)

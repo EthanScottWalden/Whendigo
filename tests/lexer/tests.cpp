@@ -168,7 +168,7 @@ TEST(LexerTests, LexesFloatLiterals) {
     expectEqPairs(pairs);
 }
 
-TEST(LexerTests, LexesIndentifiers) {
+TEST(LexerTests, LexesIdentifiers) {
     std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
         {"printx", {Token(TokenType::IDENTIFIER, "printx", 0, 0), Lexer::END}},
         {"printlnn", {Token(TokenType::IDENTIFIER, "printlnn", 0, 0), Lexer::END}},

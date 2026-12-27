@@ -16,7 +16,9 @@ include(GoogleTest)
 
 add_library(WhendigoLib STATIC
         compiler-source/compiler.cpp
-        compiler-source/lexer.cpp)
+        compiler-source/lexer.cpp
+        compiler-source/parser.cpp
+        headers/parser.h)
 
 add_executable(Whendigo main.cpp)
 add_executable(Tests

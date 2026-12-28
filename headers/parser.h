@@ -20,10 +20,10 @@ class Parser {
         // static inline const std::unordered_map<std::string, std::unordered_set<TokenType>> first = {
         //
         // };
-        void P();
-        bool Stmt();
-        void Expr();
-        void terminal(TokenType expectedType);
+        void parseStmts();
+        bool parseStmt();
+        void parseExpr();
+        void parseTerminal(TokenType expectedType);
         [[nodiscard]] const Token& lookahead() const;
 };
 

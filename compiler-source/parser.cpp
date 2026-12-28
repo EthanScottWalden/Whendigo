@@ -7,36 +7,37 @@
 #include "token_type.h"
 #include "errors.h"
 #include <vector>
+#include <stdexcept>
 
 void Parser::parse() {
-    P();
-    terminal(TokenType::END);
+    parseStmts();
+    parseTerminal(TokenType::END);
 }
 
-void Parser::P() {
-    while (Stmt());
+void Parser::parseStmts() {
+    while (parseStmt());
 }
 
-bool Parser::Stmt() {
+bool Parser::parseStmt() {
     switch (lookahead().type) {
         case TokenType::PRINT:
-            terminal(TokenType::PRINT);
-            terminal(TokenType::LEFT_PAREN);
-            Expr();
-            terminal(TokenType::RIGHT_PAREN);
-            terminal(TokenType::SEMICOLON);
+            parseTerminal(TokenType::PRINT);
+            parseTerminal(TokenType::LEFT_PAREN);
+            parseExpr();
+            parseTerminal(TokenType::RIGHT_PAREN);
+            parseTerminal(TokenType::SEMICOLON);
             break;
         case TokenType::PRINTLN:
-            terminal(TokenType::PRINTLN);
-            terminal(TokenType::LEFT_PAREN);
+            parseTerminal(TokenType::PRINTLN);
+            parseTerminal(TokenType::LEFT_PAREN);
 
             if (const TokenType currentTokenType = lookahead().type;
             currentTokenType == TokenType::INT_LITERAL || currentTokenType == TokenType::FLOAT_LITERAL) {
-                Expr();
+                parseExpr();
             }
 
-            terminal(TokenType::RIGHT_PAREN);
-            terminal(TokenType::SEMICOLON);
+            parseTerminal(TokenType::RIGHT_PAREN);
+            parseTerminal(TokenType::SEMICOLON);
             break;
         default:
             // not a stmt
@@ -46,12 +47,12 @@ bool Parser::Stmt() {
     return true;
 }
 
-void Parser::Expr() {
+void Parser::parseExpr() {
     // Expr currently only evaluates to terminals
     switch (const TokenType currentTokenType = lookahead().type) {
         case TokenType::INT_LITERAL:
         case TokenType::FLOAT_LITERAL:
-            terminal(currentTokenType);
+            parseTerminal(currentTokenType);
             break;
         default:
             throw ParseError("test parseerror msg (Expr)");
@@ -59,7 +60,7 @@ void Parser::Expr() {
 
 }
 
-void Parser::terminal(const TokenType expectedType) {
+void Parser::parseTerminal(const TokenType expectedType) {
     if (lookahead().type != expectedType) {
         throw ParseError("test parseerror msg (terminal)");
     }
@@ -69,8 +70,8 @@ void Parser::terminal(const TokenType expectedType) {
 
 const Token& Parser::lookahead() const {
     if (position >= tokens.size()) {
-        throw ParseError("test parseerror msg (lookahead)");
+        throw std::out_of_range("Parser read past eof");
     }
 
-    return tokens.at(position);
+    return tokens[position];
 }

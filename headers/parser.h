@@ -7,12 +7,14 @@
 
 #include <vector>
 #include <utility>
+#include <memory>
+#include "nodes.h"
 #include "token.h"
 
 class Parser {
     public:
         explicit Parser(std::vector<Token> tokens) : tokens(std::move(tokens)) {}
-        void parse();
+        Root parse();
     private:
         std::vector<Token> tokens;
         std::size_t position = 0;
@@ -20,10 +22,10 @@ class Parser {
         // static inline const std::unordered_map<std::string, std::unordered_set<TokenType>> first = {
         //
         // };
-        void parseStmts();
-        bool parseStmt();
-        void parseExpr();
-        void parseTerminal(TokenType expectedType);
+        std::vector<std::unique_ptr<Stmt> > parseStmts();
+        std::unique_ptr<Stmt> parseStmt();
+        std::unique_ptr<Expr> parseExpr();
+        const Token& parseTerminal(TokenType expectedType);
         [[nodiscard]] const Token& lookahead() const;
 };
 

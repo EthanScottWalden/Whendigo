@@ -24,6 +24,7 @@ add_executable(Whendigo main.cpp)
 add_executable(Tests
         tests/lexer/tests.cpp)
 
+target_compile_options(WhendigoLib PUBLIC -Wall -Wextra)
 target_link_libraries(Whendigo PRIVATE WhendigoLib)
 target_link_libraries(Tests PRIVATE WhendigoLib GTest::gtest_main)
 target_include_directories(WhendigoLib PUBLIC headers)

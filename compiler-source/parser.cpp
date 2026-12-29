@@ -6,66 +6,94 @@
 #include "token.h"
 #include "token_type.h"
 #include "errors.h"
+#include "nodes.h"
 #include <vector>
 #include <stdexcept>
+#include <memory>
 
-void Parser::parse() {
-    parseStmts();
+Root Parser::parse() {
+    std::vector<std::unique_ptr<Stmt> > stmts = parseStmts();
     parseTerminal(TokenType::END);
+
+    return Root(std::move(stmts));
 }
 
-void Parser::parseStmts() {
-    while (parseStmt());
+std::vector<std::unique_ptr<Stmt> > Parser::parseStmts() {
+    std::vector<std::unique_ptr<Stmt> > stmts;
+
+    while (std::unique_ptr<Stmt> stmt = parseStmt()) {
+        stmts.push_back(std::move(stmt));
+    }
+
+    return stmts;
 }
 
-bool Parser::parseStmt() {
-    switch (lookahead().type) {
+std::unique_ptr<Stmt> Parser::parseStmt() {
+    std::unique_ptr<Stmt> stmt;
+    std::unique_ptr<Expr> expr;
+
+    switch (const auto&[type, lexeme, line, column] = lookahead();
+        type) {
         case TokenType::PRINT:
             parseTerminal(TokenType::PRINT);
             parseTerminal(TokenType::LEFT_PAREN);
-            parseExpr();
+            expr = parseExpr();
             parseTerminal(TokenType::RIGHT_PAREN);
             parseTerminal(TokenType::SEMICOLON);
+
+            stmt = std::make_unique<Print>(line, column, false, std::move(expr));
             break;
         case TokenType::PRINTLN:
             parseTerminal(TokenType::PRINTLN);
             parseTerminal(TokenType::LEFT_PAREN);
 
-            if (const TokenType currentTokenType = lookahead().type;
-            currentTokenType == TokenType::INT_LITERAL || currentTokenType == TokenType::FLOAT_LITERAL) {
-                parseExpr();
+            if (const TokenType exprType = lookahead().type;
+                exprType == TokenType::INT_LITERAL || exprType == TokenType::FLOAT_LITERAL) {
+                expr = parseExpr();
             }
 
             parseTerminal(TokenType::RIGHT_PAREN);
             parseTerminal(TokenType::SEMICOLON);
+
+            stmt = std::make_unique<Print>(line, column, true, std::move(expr));
             break;
         default:
-            // not a stmt
-            return false;
+            // not a stmt, do nothing and consequently return nullptr
+            break;
     }
 
-    return true;
+    return stmt;
 }
 
-void Parser::parseExpr() {
+std::unique_ptr<Expr> Parser::parseExpr() {
+    std::unique_ptr<Expr> expr;
+
     // Expr currently only evaluates to terminals
-    switch (const TokenType currentTokenType = lookahead().type) {
+    switch (const auto&[type, lexeme, line, column] = lookahead();
+        type) {
         case TokenType::INT_LITERAL:
+            parseTerminal(type);
+            expr = std::make_unique<IntLiteral>(line, column, lexeme);
+            break;
         case TokenType::FLOAT_LITERAL:
-            parseTerminal(currentTokenType);
+            parseTerminal(type);
+            expr = std::make_unique<FloatLiteral>(line, column, lexeme);
             break;
         default:
             throw ParseError("test parseerror msg (Expr)");
     }
 
+    return expr;
 }
 
-void Parser::parseTerminal(const TokenType expectedType) {
-    if (lookahead().type != expectedType) {
+const Token& Parser::parseTerminal(const TokenType expectedType) {
+    const Token& currentToken = lookahead();
+    if (currentToken.type != expectedType) {
         throw ParseError("test parseerror msg (terminal)");
     }
 
     position++;
+    return currentToken;
 }
 
 const Token& Parser::lookahead() const {

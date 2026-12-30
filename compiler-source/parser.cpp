@@ -10,6 +10,7 @@
 #include <vector>
 #include <stdexcept>
 #include <memory>
+#include <sstream>
 
 Root Parser::parse() {
     std::vector<std::unique_ptr<Stmt> > stmts = parseStmts();
@@ -80,7 +81,9 @@ std::unique_ptr<Expr> Parser::parseExpr() {
             expr = std::make_unique<FloatLiteral>(line, column, lexeme);
             break;
         default:
-            throw ParseError("test parseerror msg (Expr)");
+            std::ostringstream oss;
+            oss << "Illegal token " << lookahead() << " in expression";
+            throw ParseError(oss.str());
     }
 
     return expr;
@@ -89,7 +92,9 @@ std::unique_ptr<Expr> Parser::parseExpr() {
 const Token& Parser::parseTerminal(const TokenType expectedType) {
     const Token& currentToken = lookahead();
     if (currentToken.type != expectedType) {
-        throw ParseError("test parseerror msg (terminal)");
+        std::ostringstream oss;
+        oss << "Expected token of type " << tokenTypeToString.at(expectedType) << ", got " << currentToken;
+        throw ParseError(oss.str());
     }
 
     position++;

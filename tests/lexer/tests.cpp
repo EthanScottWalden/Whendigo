@@ -5,6 +5,7 @@
 #include "lexer.h"
 #include "token.h"
 #include "errors.h"
+#include "lazy_token.h"
 #include <sstream>
 #include <string>
 #include <vector>
@@ -40,22 +41,22 @@ TEST(LexerTests, LexesEmptyStreams) {
 
 TEST(LexerTests, LexesReservedKeywords) {
     const std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
-        {"print", {Token(TokenType::PRINT, "print", 0, 0), Lexer::END}},
-        {"println", {Token(TokenType::PRINTLN, "println", 0, 0), Lexer::END}},
+        {"print", {lazyToken(TokenType::PRINT, 0, 0), Lexer::END}},
+        {"println", {lazyToken(TokenType::PRINTLN, 0, 0), Lexer::END}},
         {
             "print\n println", {
-                Token(TokenType::PRINT, "print", 0, 0),
-                Token(TokenType::PRINTLN, "println", 1, 1),
+                lazyToken(TokenType::PRINT, 0, 0),
+                lazyToken(TokenType::PRINTLN, 1, 1),
                 Lexer::END
             }
         },
         {
             "println print print\nprintln  println", {
-                Token(TokenType::PRINTLN, "println", 0, 0),
-                Token(TokenType::PRINT, "print", 0, 8),
-                Token(TokenType::PRINT, "print", 0, 14),
-                Token(TokenType::PRINTLN, "println", 1, 0),
-                Token(TokenType::PRINTLN, "println", 1, 9),
+                lazyToken(TokenType::PRINTLN, 0, 0),
+                lazyToken(TokenType::PRINT, 0, 8),
+                lazyToken(TokenType::PRINT, 0, 14),
+                lazyToken(TokenType::PRINTLN, 1, 0),
+                lazyToken(TokenType::PRINTLN, 1, 9),
                 Lexer::END
             }
         },
@@ -66,25 +67,25 @@ TEST(LexerTests, LexesReservedKeywords) {
 
 TEST(LexerTests, LexesSymbols) {
     const std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
-        {";", {Token(TokenType::SEMICOLON, ";", 0, 0), Lexer::END}},
-        {"(", {Token(TokenType::LEFT_PAREN, "(", 0, 0), Lexer::END}},
-        {")", {Token(TokenType::RIGHT_PAREN, ")", 0, 0), Lexer::END}},
+        {";", {lazyToken(TokenType::SEMICOLON, 0, 0), Lexer::END}},
+        {"(", {lazyToken(TokenType::LEFT_PAREN, 0, 0), Lexer::END}},
+        {")", {lazyToken(TokenType::RIGHT_PAREN, 0, 0), Lexer::END}},
         {
             "   ()) ; \t\n  ;(", {
-                Token(TokenType::LEFT_PAREN, "(", 0, 3),
-                Token(TokenType::RIGHT_PAREN, ")", 0, 4),
-                Token(TokenType::RIGHT_PAREN, ")", 0, 5),
-                Token(TokenType::SEMICOLON, ";", 0, 7),
-                Token(TokenType::SEMICOLON, ";", 1, 2),
-                Token(TokenType::LEFT_PAREN, "(", 1, 3),
+                lazyToken(TokenType::LEFT_PAREN, 0, 3),
+                lazyToken(TokenType::RIGHT_PAREN, 0, 4),
+                lazyToken(TokenType::RIGHT_PAREN, 0, 5),
+                lazyToken(TokenType::SEMICOLON, 0, 7),
+                lazyToken(TokenType::SEMICOLON, 1, 2),
+                lazyToken(TokenType::LEFT_PAREN, 1, 3),
                 Lexer::END
             }
         },
         {
             "\r\n\r\n\r\n(;)\r\n", {
-                Token(TokenType::LEFT_PAREN, "(", 3, 0),
-                Token(TokenType::SEMICOLON, ";", 3, 1),
-                Token(TokenType::RIGHT_PAREN, ")", 3, 2),
+                lazyToken(TokenType::LEFT_PAREN, 3, 0),
+                lazyToken(TokenType::SEMICOLON, 3, 1),
+                lazyToken(TokenType::RIGHT_PAREN, 3, 2),
                 Lexer::END
             }
         },
@@ -199,27 +200,27 @@ TEST(LexerTests, ComplexLex) {
     std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
         {
             "print(9.1);\nprintln(10);", {
-                Token(TokenType::PRINT, "print", 0, 0),
-                Token(TokenType::LEFT_PAREN, "(", 0, 5),
+                lazyToken(TokenType::PRINT, 0, 0),
+                lazyToken(TokenType::LEFT_PAREN, 0, 5),
                 Token(TokenType::FLOAT_LITERAL, "9.1", 0, 6),
-                Token(TokenType::RIGHT_PAREN, ")", 0, 9),
-                Token(TokenType::SEMICOLON, ";", 0, 10),
-                Token(TokenType::PRINTLN, "println", 1, 0),
-                Token(TokenType::LEFT_PAREN, "(", 1, 7),
+                lazyToken(TokenType::RIGHT_PAREN, 0, 9),
+                lazyToken(TokenType::SEMICOLON, 0, 10),
+                lazyToken(TokenType::PRINTLN, 1, 0),
+                lazyToken(TokenType::LEFT_PAREN, 1, 7),
                 Token(TokenType::INT_LITERAL, "10", 1, 8),
-                Token(TokenType::RIGHT_PAREN, ")", 1, 10),
-                Token(TokenType::SEMICOLON, ";", 1, 11),
+                lazyToken(TokenType::RIGHT_PAREN, 1, 10),
+                lazyToken(TokenType::SEMICOLON, 1, 11),
                 Lexer::END
             }
         },
         {
             ";print())printlnprint",
             {
-                Token(TokenType::SEMICOLON, ";", 0, 0),
-                Token(TokenType::PRINT, "print", 0, 1),
-                Token(TokenType::LEFT_PAREN, "(", 0, 6),
-                Token(TokenType::RIGHT_PAREN, ")", 0, 7),
-                Token(TokenType::RIGHT_PAREN, ")", 0, 8),
+                lazyToken(TokenType::SEMICOLON, 0, 0),
+                lazyToken(TokenType::PRINT, 0, 1),
+                lazyToken(TokenType::LEFT_PAREN, 0, 6),
+                lazyToken(TokenType::RIGHT_PAREN, 0, 7),
+                lazyToken(TokenType::RIGHT_PAREN, 0, 8),
                 Token(TokenType::IDENTIFIER, "printlnprint", 0, 9),
                 Lexer::END
             }

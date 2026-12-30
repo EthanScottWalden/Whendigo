@@ -8,7 +8,11 @@
 #include <stdexcept>
 
 #include "compiler.h"
+
+#include <iostream>
+
 #include "lexer.h"
+#include "parser.h"
 
 
 Compiler::Compiler(std::string fileName) : fileName(std::move(fileName)) {}
@@ -28,5 +32,8 @@ void Compiler::compile() const {
         throw std::runtime_error("Cannot open file " + fileName);
     }
 
-    Lexer::lex(ifs);
+    std::vector<Token> tokens = Lexer::lex(ifs);
+    Parser parser(std::move(tokens));
+    const Root root = parser.parse();
+    std::cout << root << std::endl;
 }

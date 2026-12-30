@@ -12,11 +12,11 @@
 #include <vector>
 #include <gtest/gtest.h>
 
-static void expectEqPairs(const std::vector<std::pair<std::string, std::vector<Token> > > &pairs) {
-    for (const auto &[expected, tokens]: pairs) {
+static void expectEqPairs(std::vector<std::pair<std::string, std::vector<Token> > > &pairs) {
+    for (auto &[expected, tokens]: pairs) {
         SCOPED_TRACE(testing::PrintToString(expected));
         EXPECT_NO_THROW({
-            Parser parser(tokens);
+            Parser parser(std::move(tokens));
             Root root = parser.parse();
             std::ostringstream oss;
             oss << root;
@@ -29,7 +29,7 @@ static void expectEqPairs(const std::vector<std::pair<std::string, std::vector<T
 }
 
 TEST(ParserTests, ParserInitializes) {
-    const std::vector<std::vector<Token> > tokenLists = {
+    std::vector<std::vector<Token> > tokenLists = {
     {
             lazyToken(TokenType::PRINT, 0, 0),
             lazyToken(TokenType::LEFT_PAREN, 0, 5),
@@ -60,22 +60,22 @@ TEST(ParserTests, ParserInitializes) {
     // large fellow
     std::vector<Token> theSemicolonGoliath = {};
 
-    for (int i = 0; i < 100000; i++) {
-        Token semi = lazyToken(TokenType::SEMICOLON, i, 0);
-        theSemicolonGoliath.push_back(semi);
+    for (int i = 0; i < 1000000; i++) {
+        theSemicolonGoliath.push_back(lazyToken(TokenType::SEMICOLON, i, 0));
     }
     theSemicolonGoliath.push_back(Lexer::END);
+    tokenLists.push_back(std::move(theSemicolonGoliath));
 
-    for (const auto& list : tokenLists) {
+    for (auto& list : tokenLists) {
         SCOPED_TRACE(testing::PrintToString(list));
         EXPECT_NO_THROW(
-            Parser parser(list);
+            Parser parser(std::move(list));
         );
     }
 }
 
 TEST(ParserTests, ParsesPrints) {
-    const std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
+    std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
         {
             "Print(IntLiteral(0))",
             {

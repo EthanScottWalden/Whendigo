@@ -170,7 +170,7 @@ TEST(LexerTests, LexesFloatLiterals) {
 }
 
 TEST(LexerTests, LexesIdentifiers) {
-    std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
+    const std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
         {"printx", {Token(TokenType::IDENTIFIER, "printx", 0, 0), Lexer::END}},
         {"printlnn", {Token(TokenType::IDENTIFIER, "printlnn", 0, 0), Lexer::END}},
         {"endif", {Token(TokenType::IDENTIFIER, "endif", 0, 0), Lexer::END}},
@@ -197,9 +197,9 @@ TEST(LexerTests, LexesIdentifiers) {
 }
 
 TEST(LexerTests, ComplexLex) {
-    std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
+    const std::vector<std::pair<std::string, std::vector<Token> > > pairs = {
         {
-            "print(9.1);\nprintln(10);", {
+            "print(9.1);\nprintln(\n\t10\n) ;", {
                 lazyToken(TokenType::PRINT, 0, 0),
                 lazyToken(TokenType::LEFT_PAREN, 0, 5),
                 Token(TokenType::FLOAT_LITERAL, "9.1", 0, 6),
@@ -207,9 +207,9 @@ TEST(LexerTests, ComplexLex) {
                 lazyToken(TokenType::SEMICOLON, 0, 10),
                 lazyToken(TokenType::PRINTLN, 1, 0),
                 lazyToken(TokenType::LEFT_PAREN, 1, 7),
-                Token(TokenType::INT_LITERAL, "10", 1, 8),
-                lazyToken(TokenType::RIGHT_PAREN, 1, 10),
-                lazyToken(TokenType::SEMICOLON, 1, 11),
+                Token(TokenType::INT_LITERAL, "10", 2, 1),
+                lazyToken(TokenType::RIGHT_PAREN, 3, 0),
+                lazyToken(TokenType::SEMICOLON, 3, 2),
                 Lexer::END
             }
         },
@@ -237,7 +237,7 @@ TEST(LexerTests, ThrowsLexErrors) {
         {"((5@))", "Invalid character @ at line 1, column 4"},
         {"\n\t 1x 1.1.1", "Invalid character x in number at line 2, column 4"},
         {"\t _prin()t 0.pr(i)nt \r\n", "Digit expected after . at line 1, column 13"},
-        {"println(1);println(2.2);println(3.3.3);println(4.4.4.4);", "Invalid character . in float at line 1, column 36"},
+        {"println(1);println(\n\t2.2\n);println(3.3.3);println(4.4.4.4);", "Invalid character . in float at line 3, column 14"},
         {"lnprint(.9)\nlnprint(7.1_)", "Invalid character . at line 1, column 9"},
         {"lnprint(7.1_)\nlnprint(.9)", "Invalid character _ in float at line 1, column 12"},
         {"3.", "Digit expected after . at line 1, column 2"},

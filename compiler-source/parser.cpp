@@ -10,7 +10,7 @@
 #include <vector>
 #include <stdexcept>
 #include <memory>
-#include <sstream>
+#include <format>
 
 Root Parser::parse() {
     std::vector<std::unique_ptr<Stmt> > stmts = parseStmts();
@@ -68,9 +68,10 @@ std::unique_ptr<Stmt> Parser::parseStmt() {
 
 std::unique_ptr<Expr> Parser::parseExpr() {
     std::unique_ptr<Expr> expr;
+    const Token& token = lookahead();
 
     // Expr currently only evaluates to terminals
-    switch (const auto&[type, lexeme, line, column] = lookahead();
+    switch (const auto&[type, lexeme, line, column] = token;
         type) {
         case TokenType::INT_LITERAL:
             parseTerminal(type);
@@ -80,10 +81,10 @@ std::unique_ptr<Expr> Parser::parseExpr() {
             parseTerminal(type);
             expr = std::make_unique<FloatLiteral>(line, column, lexeme);
             break;
+        case TokenType::END:
+            throw ParseError("Reached eof while parsing expression");
         default:
-            std::ostringstream oss;
-            oss << "Illegal token " << lookahead() << " in expression";
-            throw ParseError(oss.str());
+            throw ParseError(std::format("Invalid token {} at line {}, column {}", token.lexeme, token.line + 1, token.column + 1));
     }
 
     return expr;
@@ -92,9 +93,15 @@ std::unique_ptr<Expr> Parser::parseExpr() {
 const Token& Parser::parseTerminal(const TokenType expectedType) {
     const Token& currentToken = lookahead();
     if (currentToken.type != expectedType) {
-        std::ostringstream oss;
-        oss << "Expected token of type " << tokenTypeToString.at(expectedType) << ", got " << currentToken;
-        throw ParseError(oss.str());
+        if (currentToken.type == TokenType::END) {
+            throw ParseError(std::format("Expected token of type {}, got eof", tokenTypeToString.at(expectedType)));
+        }
+
+        if (expectedType == TokenType::END) {
+            throw ParseError(std::format("Unexpected token {} at line {}, column {}", currentToken.lexeme, currentToken.line + 1, currentToken.column + 1));
+        }
+
+        throw ParseError(std::format("Expected token of type {}, got token {} of type {} at line {}, column {}", tokenTypeToString.at(expectedType), currentToken.lexeme, tokenTypeToString.at(currentToken.type), currentToken.line + 1, currentToken.column + 1));
     }
 
     position++;

@@ -154,5 +154,7 @@ TEST(ParserTests, ParsesPrints) {
 }
 
 TEST(ParserTests, ThrowsParseErrors) {
+    std::vector<std::pair<std::vector<Token>, std::string> > errors  = {
 
+    };
 }
